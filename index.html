@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galeria de talentos</title>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.root{position:relative;box-sizing:border-box;width:100%;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(180deg,#E9E4DB,#DDD7CC);color:#000;font-family:'Unbounded',system-ui,sans-serif;font-weight:400;display:flex;flex-direction:column}
+.art-btn:focus-visible{outline:3px solid #006853;outline-offset:8px}
+.head-wrap{flex:0 0 auto;padding:0 48px;border-bottom:1px solid #000}
+.head-in{display:flex;flex-direction:column;gap:8px;padding:40px 0 14px}
+.kicker{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#006853}
+h1{margin:0;font-size:32px;line-height:1.1;font-weight:700}
+.intro{margin:0;line-height:1.6;white-space:nowrap;font-size:clamp(8px,0.85vw,13px)}
+.status{margin:0;font-size:12px;line-height:1.5}
+.wall-scroll{flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;padding:20px 48px 16px;display:flex;align-items:flex-start;scrollbar-width:none;-ms-overflow-style:none}
+.wall-scroll::-webkit-scrollbar{display:none}
+.art-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:100px;row-gap:28px;width:1570px;flex:0 0 auto;margin:auto}
+.piece{display:flex;flex-direction:column;gap:20px;flex:0 0 auto}
+.frame-btn{all:unset;box-sizing:border-box;display:block;width:100%;min-height:0;overflow:hidden;cursor:pointer}
+.frame{position:relative;display:flex;width:100%;height:100%;min-height:0;box-sizing:border-box;padding:16px;overflow:hidden;background:#FAF8F4;border:10px solid #141414;box-shadow:0 22px 30px -10px rgba(20,20,20,.35),0 2px 4px rgba(20,20,20,.2)}
+.media{flex:1;position:relative;display:block;min-width:0;min-height:0;box-shadow:inset 0 0 0 1px rgba(20,20,20,.35);overflow:hidden;background:#FAF8F4}
+.media img,.media video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.cap{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;line-height:1.4;border-top:1px solid #000;padding-top:4px}
+.cap .n{white-space:nowrap}
+.vote{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;min-width:44px;min-height:44px;justify-content:flex-end;cursor:pointer;font-size:13px;color:#006853}
+.vote:focus-visible{outline:3px solid #006853;outline-offset:2px}
+.vbar{position:absolute;left:4px;bottom:4px;display:flex;gap:4px}
+.vbtn{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:10px;line-height:1}
+.vwrap{position:relative;display:block}
+.lb-frame .vbar{left:10px;bottom:10px;gap:8px}
+.lb-frame .vbtn{width:40px;height:40px;font-size:15px}
+.foot-wrap{flex:0 0 auto;padding:0 48px;background:#DDD7CC;border-top:1px solid #000}
+.foot-in{padding:6px 0 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;font-size:13px;line-height:1.5}
+.foot-in img{width:140px;max-width:50%;height:auto;margin:-14px 0 -14px -14px;mix-blend-mode:multiply}
+.foot-in span{text-align:right;margin-right:148px}
+.floor{position:relative;flex:0 0 auto;height:68px;overflow:hidden;background:#2A180C;perspective:520px;perspective-origin:50% 0}
+.floor .planks{position:absolute;left:-100%;width:300%;bottom:-30px;height:600px;transform-origin:50% 100%;transform:rotateX(72deg);background:repeating-linear-gradient(0deg,rgba(0,0,0,.5) 0 3px,transparent 3px 420px),repeating-linear-gradient(90deg,rgba(0,0,0,.55) 0 3px,transparent 3px 150px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 9px),repeating-linear-gradient(90deg,#B07A47 0 150px,#A06B3B 150px 300px,#B98350 300px 450px,#9C673A 450px 600px)}
+.floor .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,4,.55),rgba(20,10,4,0) 55%,rgba(255,235,200,.08))}
+.floor .base{position:absolute;top:0;left:0;right:0;height:10px;background:linear-gradient(180deg,#FBF8F2,#EAE4D8);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+/* Heitor fotografando */
+.heitor{position:absolute;right:16px;bottom:6px;width:128px;z-index:20;pointer-events:none;transition:opacity .2s}
+.heitor img{display:block;width:100%;height:auto}
+.heitor .flash{position:absolute;left:-12px;top:40px;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle,#fff 0%,#fff3b0 40%,rgba(255,230,120,0) 72%);opacity:0;animation:heitor-flash2 6s ease-out infinite}
+.root.lb-open .heitor{opacity:0}
+@keyframes heitor-flash2{0%,10%,22%,32%,100%{opacity:0;transform:scale(.4)}14%,26%{opacity:1;transform:scale(1.6)}}
+/* pop-up */
+.lightbox{position:absolute;inset:0;z-index:9000;box-sizing:border-box;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(20,14,8,.88);animation:fadein .25s ease-out}
+.lightbox.on{display:flex}
+.lb-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;max-width:100%;animation:zoomin .4s cubic-bezier(.3,.7,.2,1)}
+.lb-frame{position:relative;display:flex;box-sizing:border-box;padding:20px;background:#FAF8F4;border:14px solid #141414;box-shadow:0 30px 60px -10px rgba(0,0,0,.6)}
+.lb-frame>.lb-media{display:flex;background:#FAF8F4;box-shadow:inset 0 0 0 1px rgba(20,20,20,.35)}
+.lb-frame img.big,.lb-frame video{display:block;max-width:min(80vw,860px);max-height:58vh;object-fit:contain}
+.lb-cap{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;color:#FAF8F4}
+.lb-cap b{font-size:22px;line-height:1.2;font-weight:400;color:#F2C97A}
+.lb-cap small{font-size:11px;letter-spacing:1px}
+.lb-close{all:unset;box-sizing:border-box;position:absolute;top:-8px;right:-8px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#FAF8F4;border:2px solid #141414;cursor:pointer}
+.lb-close:focus-visible{outline:3px solid #F2C97A;outline-offset:2px}
+.peek{position:absolute;right:-119px;bottom:24px;width:113px;z-index:-1;pointer-events:none;display:block;opacity:0;animation:peekin .4s linear 1 forwards}
+.peek img{display:block;width:100%;height:auto}
+.peek img+img{position:absolute;left:0;top:0}
+.mq3{animation:mq1 .9s linear .4s 1 forwards}
+.mq2{opacity:0;animation:mq2 .9s linear 1.3s 1 forwards}
+.mq1{opacity:0;animation:mq3 .9s linear 1.3s 1 forwards}
+@keyframes peekin{0%,99.9%{opacity:0}100%{opacity:1}}
+@keyframes mq1{0%,99.9%{opacity:1}100%{opacity:0}}
+@keyframes mq2{0%,.1%{opacity:0}.2%,99.9%{opacity:1}100%{opacity:0}}
+@keyframes mq3{0%,99.9%{opacity:0}100%{opacity:1}}
+@keyframes zoomin{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+/* cursor personalizado */
+html,body,*,*::before,*::after{cursor:none!important}
+.fx-cursor{position:fixed;left:0;top:0;width:72px;height:auto;pointer-events:none;z-index:9999;opacity:0}
+.fx-finger{position:fixed;left:0;top:0;width:40px;height:auto;pointer-events:none;z-index:9999;opacity:0}
+.finger-cur .fx-cursor{opacity:0!important}
+@media (hover:none){html,body,*,*::before,*::after{cursor:auto!important}.fx-cursor,.fx-finger{display:none}}
+@media (prefers-reduced-motion:reduce){.heitor .flash{animation:none}.peek,.mq1,.mq2,.mq3{animation:none}.peek{opacity:1}.mq1,.mq2{opacity:0}.mq3{opacity:0}.mq1{opacity:1}}
+@media (max-width:700px){.head-wrap,.foot-wrap{padding-left:24px;padding-right:24px}.intro{white-space:normal;font-size:12px}.foot-in span{margin-right:0}.heitor{width:72px}}
+</style>
+</head>
+<body>
+<div class="root" id="root">
+  <header class="head-wrap">
+    <div class="head-in">
+      <span class="kicker">Exposição de Obras de Arte</span>
+      <h1>Galeria de talentos</h1>
+      <p class="intro">Confira o talento dos seus colegas! O talento com a maior quantidade de votos vencerá a categoria "O escolhido da galera"! Clique na imagem para expandi-la.</p>
+      <p class="status" id="status" hidden></p>
+    </div>
+  </header>
+  <main class="wall-scroll" id="wall"><div class="art-grid" id="grid"></div></main>
+  <div class="foot-wrap">
+    <footer class="foot-in">
+      <img src="assets/unicive.png" alt="Unicive">
+      <span>Coordenação Acadêmica EaD/Semipresencial</span>
+    </footer>
+  </div>
+  <div class="floor" aria-hidden="true"><div class="planks"></div><div class="shade"></div><div class="base"></div></div>
+  <div class="heitor" aria-hidden="true"><img src="assets/heitor.png" alt=""><span class="flash"></span></div>
+  <div class="lightbox" id="lb" role="dialog" aria-modal="true" aria-label="Obra ampliada">
+    <div class="lb-in" id="lbIn">
+      <div class="lb-frame" id="lbFrame"></div>
+      <div class="lb-cap"><b id="lbPerson"></b><small id="lbSector"></small></div>
+      <button class="lb-close" id="lbClose" type="button" aria-label="Fechar imagem ampliada"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+  <img class="fx-cursor" id="cur" src="assets/cursor.png" alt="" aria-hidden="true">
+  <img class="fx-finger" id="fng" src="assets/dedo.png" alt="" aria-hidden="true">
+</div>
+<script>
+/* =====================  CONFIGURAÇÃO  =====================
+   ENDPOINT: URL do seu banco de votos (Google Apps Script).
+   Contrato:  GET  -> {"counts":{"obra-01":3,...}}
+              POST (text/plain) {"id":"obra-01","delta":1|-1} -> {"counts":{...}}
+   Deixe '' para desligar a votação salva.  */
+var ENDPOINT = 'https://script.google.com/macros/s/AKfycbyRAv5mELK6JkRHsKAG0Y1niK9wpVZnzdwlE-naPN7nH21Xj_1_Kf349OoW4lohLaVb/exec';
+var MAX_VOTES = 3;   /* votos por pessoa (por navegador) */
+
+/* =====================  OBRAS  =====================
+   portrait:true  -> moldura em pé (vídeos/imagens verticais) */
+var WORKS = [
+  {person:'Gabriela Sabatine', sector:'Estágio Obrigatório', video:'assets/gabriela.mp4', portrait:true},
+  {person:'Ingrid Kathelin Valério de Souza', sector:'Coordenação Acadêmica EaD e Semipresencial', video:'assets/ingrid.mp4', portrait:true},
+  {person:'Talissa Ellen Ao Arte', sector:'Coordenação Acadêmica EaD e Semipresencial', video:'assets/talissa.mp4', portrait:true},
+  {person:'Leandro da Silva Couto', sector:'Coordenação Pedagógica (Assistente)', img:'assets/leandro.jpg'},
+  {person:'Nedy Maira Câmara', sector:'Operações EaD', img:'assets/nedy.jpg'},
+  {person:'Adriele da Silva', sector:'Operações EaD', img:'assets/adriele.jpg'},
+  {person:'Letícia Vitória Alves', sector:'Coordenação Acadêmica EaD e Semipresencial', video:'assets/leticia.mp4'},
+  {person:'Brenda Marques Salinas', sector:'Operações EaD', video:'assets/brenda.mp4', portrait:true},
+  {person:'Bianca Samara Sampaio Antunes', sector:'Coordenação Pedagógica (Assistente)', img:'assets/bianca.jpg'},
+  {person:'Yasmin Grigoli Zoccante', sector:'Coordenação Acadêmica EaD e Semipresencial', img:'assets/yasmin.jpg'},
+  {person:'Paulo Adriano do Amaral Fernandes', sector:'Coordenação Pedagógica (Professor)', video:'assets/paulo.mp4'}
+];
+/* ====================================================== */
+
+var votes = {}, mine = {};
+try { mine = JSON.parse(localStorage.getItem('galeria_meus_votos') || '{}'); } catch (e) {}
+var $ = function (id) { return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function num(i){ return String(i+1).padStart(2,'0'); }
+
+var HEART = '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>';
+var VBAR = '<span class="vbar"><span class="vbtn" role="button" data-act="play" aria-label="Pausar ou reproduzir o vídeo">❚❚</span><span class="vbtn" role="button" data-act="mute" aria-label="Ligar ou desligar o som">🔇</span></span>';
+
+function build(){
+  var g = $('grid'); g.innerHTML = '';
+  WORKS.forEach(function(w, i){
+    var el = document.createElement('div'); el.className = 'piece';
+    el.style.width = w.portrait ? '150px' : '200px';
+    var inner = w.video
+      ? '<video src="'+w.video+'" autoplay muted loop playsinline preload="metadata" aria-label="Vídeo"></video>'+VBAR
+      : '<img src="'+w.img+'" alt="" loading="lazy">';
+    el.innerHTML =
+      '<button class="frame-btn art-btn" type="button" style="aspect-ratio:'+(w.portrait?'3/4':'4/3')+'" aria-label="Obra '+num(i)+'. Clique para ampliar."><span class="frame"><span class="media">'+inner+'</span></span></button>'+
+      '<div class="cap"><span class="n">Obra '+num(i)+'</span>'+
+      '<button class="vote art-btn" type="button" data-id="obra-'+num(i)+'"><svg width="22" height="22" viewBox="0 0 24 24" stroke="#006853" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+HEART+'</svg><span class="c">0</span></button></div>';
+    el.querySelector('.frame-btn').addEventListener('click', function(){ openLb(i); });
+    el.querySelector('.vote').addEventListener('click', function(){ vote('obra-'+num(i)); });
+    g.appendChild(el);
+  });
+  paint();
+}
+
+function paint(){
+  document.querySelectorAll('.vote').forEach(function(b){
+    var id = b.getAttribute('data-id'), n = votes[id] || 0, on = !!mine[id];
+    b.querySelector('.c').textContent = n;
+    b.querySelector('svg').setAttribute('fill', on ? '#006853' : 'none');
+    b.setAttribute('aria-pressed', on);
+    b.setAttribute('aria-label', (on ? 'Remover meu voto na obra ' : 'Votar na obra ') + id.slice(5) + '. Votos: ' + n);
+  });
+}
+function setStatus(t){ var s=$('status'); s.textContent=t||''; s.hidden=!t; }
+
+function load(){
+  if (!ENDPOINT) return;
+  fetch(ENDPOINT).then(function(r){return r.json();}).then(function(d){
+    if (d && d.counts){ votes = d.counts; setStatus(''); paint(); }
+  }).catch(function(){ setStatus('Não foi possível carregar os votos.'); });
+}
+function vote(id){
+  var had = !!mine[id];
+  if (!had && Object.keys(mine).length >= MAX_VOTES) {
+    setStatus('Você já usou seus ' + MAX_VOTES + ' votos. Retire um voto para votar em outro talento.');
+    clearTimeout(window._st); window._st = setTimeout(function(){ setStatus(''); }, 4000);
+    return;
+  }
+  var delta = had ? -1 : 1;
+  if (had) delete mine[id]; else mine[id] = true;
+  votes[id] = Math.max(0, (votes[id] || 0) + delta);
+  try { localStorage.setItem('galeria_meus_votos', JSON.stringify(mine)); } catch (e) {}
+  paint();
+  if (!ENDPOINT) return;
+  fetch(ENDPOINT, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({id:id, delta:delta})})
+    .then(function(r){return r.json();})
+    .then(function(d){ if (d && d.counts){ votes = d.counts; setStatus(''); paint(); } })
+    .catch(function(){ setStatus('Seu voto não foi registrado. Tente novamente.'); });
+}
+
+/* pop-up: o mascote espia e troca de expressão uma vez a cada abertura */
+var PEEK = '<span class="peek" aria-hidden="true"><img class="mq1" src="assets/mascote1.png" alt=""><img class="mq2" src="assets/mascote2.png" alt=""><img class="mq3" src="assets/mascote3.png" alt=""></span>';
+function openLb(i){
+  var w = WORKS[i], f = $('lbFrame');
+  var m = w.video
+    ? '<span class="vwrap"><video src="'+w.video+'" autoplay muted loop playsinline aria-label="Vídeo"></video>'+VBAR+'</span>'
+    : '<img class="big" src="'+w.img+'" alt="'+esc(w.person)+'">';
+  f.innerHTML = PEEK + '<span class="lb-media">'+m+'</span>';
+  $('lbPerson').textContent = w.person;
+  $('lbSector').textContent = w.sector;
+  $('lb').classList.add('on'); $('root').classList.add('lb-open'); $('lbClose').focus();
+}
+function closeLb(){ $('lb').classList.remove('on'); $('root').classList.remove('lb-open'); $('lbFrame').innerHTML = ''; }
+$('lb').addEventListener('click', closeLb);
+$('lbIn').addEventListener('click', function(e){ e.stopPropagation(); });
+$('lbClose').addEventListener('click', closeLb);
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeLb(); });
+
+/* botões próprios do vídeo (pausar/som) */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.vbtn'); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  var v = b.parentNode.parentNode.querySelector('video'); if (!v) return;
+  if (b.getAttribute('data-act') === 'play') { if (v.paused) { v.play(); b.textContent = '❚❚'; } else { v.pause(); b.textContent = '▶'; } }
+  else { v.muted = !v.muted; b.textContent = v.muted ? '🔇' : '🔊'; }
+}, true);
+
+/* roda do mouse rola a parede para o lado */
+$('root').addEventListener('wheel', function(e){
+  if ($('lb').classList.contains('on')) return;
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) $('wall').scrollLeft += e.deltaY;
+}, {passive:true});
+
+/* cursor: mão com o celular; mão com o dedo em votos, botões do vídeo e fechar */
+var cur = $('cur'), fng = $('fng'), root = $('root');
+document.addEventListener('mousemove', function(e){
+  var on = !!(e.target.closest && e.target.closest('.vote,.lb-close,.vbtn'));
+  root.classList.toggle('finger-cur', on);
+  cur.style.transform = 'translate('+(e.clientX-36)+'px,'+(e.clientY-23)+'px)'; cur.style.opacity = on ? '0' : '1';
+  fng.style.transform = 'translate('+(e.clientX-6)+'px,'+(e.clientY-4)+'px)'; fng.style.opacity = on ? '1' : '0';
+});
+document.addEventListener('mouseleave', function(){ cur.style.opacity = '0'; fng.style.opacity = '0'; });
+
+function fit(){
+  var g=$('grid'), w=$('wall'); g.style.zoom=1;
+  var nh=g.offsetHeight, nw=g.offsetWidth, cs=getComputedStyle(w);
+  var aw=w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  var ah=w.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  g.style.zoom=Math.max(.35,Math.min(1.35,aw/nw,ah/nh));
+}
+build(); fit(); setTimeout(fit,100); setTimeout(fit,600); window.addEventListener('resize',fit);
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>
